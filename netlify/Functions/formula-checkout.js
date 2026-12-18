@@ -6,6 +6,16 @@ exports.handler = async (event) => {
     return { statusCode: 405, body: 'Method Not Allowed' };
   }
 
+  // TEMPORARY: checkout is switched off. This function charged whatever price the
+  // request sent, so anyone could create a Stripe session at any price. The page and
+  // function also disagree on fields, so real orders were failing anyway.
+  // Remove this block when the server-side pricing fix ships.
+  return {
+    statusCode: 503,
+    headers: { 'Content-Type': 'application/json', 'Retry-After': '86400' },
+    body: JSON.stringify({ error: 'Checkout is temporarily unavailable' }),
+  };
+
   let customerEmail, formulaName, ingredients, totalPrice;
   try {
     ({ customerEmail, formulaName, ingredients, totalPrice } = JSON.parse(event.body));
